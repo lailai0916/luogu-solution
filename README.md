@@ -18,25 +18,32 @@ detailed Chinese solution, and safely create or synchronize a Luogu article.
 
 ## Project Features
 
-- **Official source first** — Luogu remains authoritative for statements, limits, samples, and
+📌 **Official source first** — Luogu remains authoritative for statements, limits, samples, and
   current submission rules.
-- **Hard candidate gate** — new work requires a purple-or-harder problem, an open solution channel,
+
+🚧 **Hard candidate gate** — new work requires a purple-or-harder problem, an open solution channel,
   at most three existing solutions, and no earlier solution article for the same PID in the
   authenticated account; runtime configuration cannot weaken these thresholds.
-- **Correctness before prose** — proof, compilation, samples, boundary cases, and deterministic
+
+✅ **Correctness before prose** — proof, compilation, samples, boundary cases, and deterministic
   stress testing form one workflow.
-- **Originality by construction** — existing solutions stay locked until an independent code and
+
+🧭 **Originality by construction** — existing solutions stay locked until an independent code and
   full-draft checkpoint exists, followed by a five-axis audit bound to the current artifacts and
   complete reference ledger.
-- **Official-judge review gate** — review submission requires an Accepted record for the current
+
+🏁 **Official-judge review gate** — review submission requires an Accepted record for the current
   account, PID, and exact cached source, with identical article reference code; local verification
   or a different AC program cannot pass.
-- **Thorough OI explanation** — H2-only solution structure with complete problem-specific
+
+📝 **Thorough OI explanation** — H2-only solution structure with complete problem-specific
   derivation, correctness, implementation correspondence, and proportional complexity analysis,
   without beginner-level padding.
-- **Composable GNU C++17 style** — a compact default profile plus clean replacement by a caller or
+
+🧩 **Composable GNU C++17 style** — a compact default profile plus clean replacement by a caller or
   target repository's own OI style, without copied rule manuals.
-- **Safe account operations** — local credentials, explicit live authorization, full read-back,
+
+🔐 **Safe account operations** — local credentials, explicit live authorization, full read-back,
   an exact-source official-judge gate, and a no-delete retirement lifecycle that preserves the
   original article and `lid`; explicit maintenance routes distinguish personal-hidden drafts from
   public standalone drafts, and neither can create articles or request review.
@@ -58,12 +65,12 @@ Place an optional Luogu Cookie in `~/.config/luogu-solution/cookie.txt` with mod
 
 ```bash
 luogu-solution/
-├── agents/                     # Skill UI metadata
-├── assets/                     # Reusable OI code template
-├── references/                 # Workflow, writing, code, publishing rules
-├── scripts/                    # Fetch, verify, stress, and publish tools
-├── tests/                      # Offline deterministic unit tests
-└── SKILL.md                    # Runtime-neutral Skill entrypoint
+├── agents/                         # Skill UI metadata
+├── assets/                         # Reusable OI code template
+├── references/                     # Workflow, writing, code, publishing rules
+├── scripts/                        # Fetch, verify, stress, and publish tools
+├── tests/                          # Offline deterministic unit tests
+└── SKILL.md                        # Runtime-neutral Skill entrypoint
 ```
 
 ## License
