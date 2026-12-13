@@ -48,6 +48,10 @@ detailed Chinese solution, and safely create or synchronize a Luogu article.
   original article and `lid`; explicit maintenance routes distinguish personal-hidden drafts from
   public standalone drafts, and neither can create articles or request review.
 
+🔒 **Review off by default** — a persistent, expiring account/article/version permission is checked
+  before publishing and again at the review endpoint. Review withdrawal has its own backed-up,
+  full-read-back route that preserves content and visibility.
+
 ## Getting Started
 
 ```bash

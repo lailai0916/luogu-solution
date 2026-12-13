@@ -157,6 +157,8 @@ linter, compiler, samples, and stress tests pass. Advisory findings remain visib
 Read `publishing.md`. Preview is local; diff is read-only; live publish and review submission
 are external account writes. The current request must explicitly include those actions, and the
 stated account authorization must cover them.
+Review permission is independently fail-closed and version-scoped as specified in `publishing.md`;
+do not treat a generic continuation as lifting a previous no-review instruction.
 Immediately before any review request, the publisher retrieves the current account's official
 Accepted records and requires one whose PID and full source match the cached `solution.cpp`.
 It also requires the article reference code to match that file. Failure stops before an article

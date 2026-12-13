@@ -25,6 +25,7 @@ from typing import Any, Optional
 import requests
 
 from util import get_logger, load_config, load_cookie, normalize_transport, redact
+from review_authorization import require_review_authorization
 
 logger = get_logger()
 MIN_REQUEST_INTERVAL = 1.0
@@ -476,13 +477,36 @@ class LuoguClient:
 
     def request_solution_review(self, lid: str, *, csrf: Optional[str] = None) -> dict:
         """Request promotion; category 2 plus solutionFor makes this a solution review."""
+        if not self._uid:
+            raise LoginExpiredError("缺少有效账号 ID，无法核验审核授权。")
+        require_review_authorization(lid, uid=self._uid)
+        article = self.get_article(lid)
+        binding = article.get("solutionFor")
+        pid = binding.get("pid") if isinstance(binding, dict) else binding
+        if not pid or article.get("contentFull") is False or not isinstance(article.get("content"), str):
+            raise LuoguError("未取得完整题解与题号，停止投稿审核。")
         edit_page = f"{self.base_url}/article/{lid}/edit"
         if csrf is None:
             csrf = self.get_csrf_token(edit_page)
+        require_review_authorization(lid, uid=self._uid, pid=pid, content=article["content"])
         data = self._post_json(
             f"{self.base_url}/article/{lid}/requestPromotion",
             {},
             csrf=csrf,
+            referer=edit_page,
+        )
+        content = _first(data, "data", default=data)
+        return _first(content, "article", default=content)
+
+    def withdraw_solution_review(self, lid: str) -> dict:
+        """Withdraw promotion only; never edit content or article visibility."""
+        if not re.fullmatch(r"[a-z0-9]{8}", lid):
+            raise ValueError("撤回需要准确的 8 位文章 lid。")
+        edit_page = f"{self.base_url}/article/{lid}/edit"
+        data = self._post_json(
+            f"{self.base_url}/article/{lid}/withdrawPromotion",
+            {},
+            csrf=self.get_csrf_token(edit_page),
             referer=edit_page,
         )
         content = _first(data, "data", default=data)

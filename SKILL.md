@@ -63,9 +63,10 @@ or review-submission gate.
 9. Deliver the requested local artifact. Perform an account write only when the current task
    explicitly authorizes it and the publishing gate permits it, including any explicitly stated
    account-specific exception.
-10. Never delete a Luogu article. When an explicitly authorized article must be withdrawn or made
-    unavailable, preserve its `lid` and retire the same article by clearing its body or using the
-    shortest accepted neutral placeholder.
+10. Never delete a Luogu article. Withdrawing solution review preserves its full body, visibility,
+    and `lid`; it is not hiding or retirement. Clear a body only when explicitly asked to clear it.
+    Review submission additionally requires the scoped permission in `references/publishing.md`;
+    a no-review instruction remains in force until the user explicitly lifts it for named targets.
 
 ## Source policy
 

@@ -9,9 +9,9 @@
 - Never delete a Luogu article. This is an absolute lifecycle invariant, including when the
   solution is completely wrong, ineligible, rejected, duplicated, or explicitly requested to be
   removed. Preserve its `lid`, title, and account-history record. With current-task authorization,
-  retire it by updating only the content to empty; if Luogu refuses empty content, use the shortest
-  neutral placeholder it accepts, such as `待修正`. Withdrawing a review request is separate from
-  deleting the article and must also preserve the article. Never add an article-deletion endpoint,
+  clear it only when explicitly asked to clear its body; if Luogu refuses empty content, use the
+  shortest neutral placeholder it accepts, such as `待修正`. Withdrawing a review request preserves the full
+  body, title, visibility, top, creation time, and binding. Never add an article-deletion endpoint,
   click a deletion control, replace the article and delete the original, or discard its binding
   metadata.
 - If the account owner explicitly states that Luogu granted this account an exception for
@@ -78,6 +78,46 @@ text. Record the route truthfully with `--eligibility agent-generated` and
 `--confirm-account-exception`. If the stated authorization requires particular disclosure text,
 append exactly that text with `--disclosure-file`; otherwise do not invent an AI declaration.
 
+### Review permission is a separate, persistent gate
+
+Article editing, public visibility, code submission, an Accepted result, a Cookie, and a platform
+exception do not authorize solution review. Once the user says not to submit review, stop any queued
+review work and persist `mode: "blocked"` in the machine-local
+`~/.config/luogu-solution/review-authorization.json` (or the configured `LUOGU_SOLUTION_HOME`).
+Do not reset this block when resuming a task, rebuilding a batch, or changing tools. Replies such as
+“继续”, “完成 1、2”, or a generic “确认” cannot lift a previous no-review instruction.
+
+Only an explicit new user instruction lifting the review block and identifying the articles may
+authorize review. Record the exact instruction, never an Agent-written paraphrase presented as consent.
+No extra confirmation is needed when that instruction already clearly names the action and scope.
+After this authorization, the permission file may use this schema:
+
+```json
+{
+  "version": 1,
+  "mode": "scoped",
+  "uid": "ACCOUNT_UID",
+  "permits": [{
+    "lid": "abcdefgh",
+    "pid": "P1001",
+    "content_sha256": "SHA256_OF_EXACT_LIVE_ARTICLE_UTF8_CONTENT",
+    "issued_at": "ISO_8601_WITH_TIMEZONE",
+    "expires_at": "ISO_8601_WITH_TIMEZONE",
+    "user_instruction": "EXACT_NEW_USER_REVIEW_AUTHORIZATION"
+  }]
+}
+```
+
+Use exact targets, not wildcards; expiration must be at most 24 hours after issuance. Save a new
+article first, then authorize its known `lid` and final body. Changed bodies need new authorization;
+never mint, extend, or broaden a permit based on a generic continuation. Missing, malformed, expired,
+blocked, wrong-account, wrong-PID, or wrong-version permissions fail closed. Command flags cannot
+override this file. The publisher checks before constructing a network client; the client checks
+again immediately before the review POST, including direct calls and revocation during preparation.
+These deterministic checks validate a recorded permission, not the truth of a user quote: the Agent
+must still obtain real user authorization and must not fabricate it. Existing AC, originality,
+eligibility, current-policy, and read-back gates remain mandatory.
+
 ## Commands
 
 ```bash
@@ -90,8 +130,10 @@ python3 scripts/publish.py P1001 --live --save-hidden --lid abcdefgh --eligibili
 python3 scripts/publish.py P1001 --live --public-only --lid abcdefgh
 python3 scripts/publish.py P1001 --live --save-public --lid abcdefgh --eligibility agent-generated --confirm-account-exception
 python3 scripts/publish.py P1001 --live --eligibility human-authored
-python3 scripts/publish.py P1001 --live --submit-review --eligibility editorial-ai --disclosure-file disclosure.md
-python3 scripts/publish.py P1001 --live --submit-review --eligibility agent-generated --confirm-account-exception --confirm-current-policy
+python3 scripts/publish.py P1001 --lid abcdefgh --live --submit-review --eligibility editorial-ai --disclosure-file disclosure.md --confirm-current-policy
+python3 scripts/publish.py P1001 --lid abcdefgh --live --submit-review --eligibility agent-generated --confirm-account-exception --confirm-current-policy
+python3 scripts/withdraw.py P1001 --lid abcdefgh
+python3 scripts/withdraw.py P1001 --lid abcdefgh --live
 python3 scripts/publish.py P1001 --live --retire --lid abcdefgh
 python3 scripts/publish.py P1001 --live --retire --lid abcdefgh --retire-placeholder 待修正
 ```
@@ -101,8 +143,18 @@ directly; frontmatter is removed, content starts at the first H2 when present, a
 problem-badge Luogu envelope is generated automatically. `--lid` updates an existing article;
 otherwise the tool creates one and records its ID in `article.json`.
 
-`--retire` is the only supported removal-like operation. It updates the same `lid`, preserves
-the title and article binding, clears the body when the endpoint accepts empty content, and
+`withdraw.py --live` only withdraws a pending or accepted solution review. It backs up the full
+article before the request, then requires `promoteStatus: 0` and exact preservation of the body,
+title, category, PID, visibility, top, and creation time. States `0` and `3` are idempotent no-ops.
+It never calls an article-edit, creation, hiding, deletion, code-submission, or review-submission
+endpoint. An error stops without retry; inspect the saved receipt and read back that exact article
+before deciding whether any request remains necessary. In batches, resolve exact LIDs, serialize
+requests, verify each receipt, and finish with a complete account-list audit. Report only confirmed
+withdrawals; preserve rejected/unsubmitted articles without needless writes.
+
+`--retire` is solely for an explicitly authorized body-clearing operation, never review withdrawal.
+It updates the same `lid`, preserves the title and article binding, clears the body when the endpoint
+accepts empty content, and
 otherwise uses only the explicitly supplied minimal placeholder. It never calls a deletion
 endpoint. Read back the same article after the update; if the result is ambiguous, stop instead of
 creating a replacement or deleting anything. The placeholder must be a single line of 1–10
@@ -140,9 +192,9 @@ when the account-specific terms require it.
 
 The tool checks local review-policy gates before constructing a network client. After validating
 the login, `--submit-review` first verifies an exact-source Accepted record and stops before any
-article mutation when it is absent. A new article then reruns the full candidate gate before any
-write. An update to an existing bound article still verifies `acceptSolution` before a new review
-request. Plain `--live` synchronization does not claim review readiness and therefore does not use
+article mutation when it is absent. A new article must first be saved without review, with the full
+candidate gate before any write. An update to a bound article still verifies `acceptSolution` before
+a new review request. Plain `--live` synchronization does not claim review readiness and therefore does not use
 the official-judge gate. The tool enforces the declared route locally, but the operator remains
 responsible for truthful classification, previewing the complete local source, and current
 platform compliance. After requesting review, it reads the article again and reports success only

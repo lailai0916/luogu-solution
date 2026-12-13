@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Added persistent, fail-closed, expiring account/article/body-version review permissions at both
+  the publisher and client. Generic continuation cannot lift a no-review directive; direct client
+  calls, stale permits, and revocation during preparation cannot bypass the gate.
+- Added `withdraw.py` for review-only withdrawal, with pre-request backups, exact preservation
+  checks, idempotent no-ops, and no retries on ambiguous errors. Clarified that review withdrawal
+  must never clear a body, hide an article, create a replacement, or delete anything.
+
 - Scoped new-candidate selection to new solution creation and new live articles. Supplied-draft
   review and bound-article maintenance retain their own routes without weakening correctness,
   originality, current-task authorization, or review-submission gates.

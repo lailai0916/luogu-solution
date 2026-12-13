@@ -540,9 +540,9 @@ class PublishPolicyTest(unittest.TestCase):
             "difficulty": 7,
             "acceptSolution": False,
         }
-        with self.assertRaisesRegex(Exception, "当前不接受新题解"):
+        with patch("publish.require_review_authorization"), self.assertRaisesRegex(Exception, "当前不接受新题解"):
             publish_live(
-                {"pid": "P1001", "content": "正文\n"},
+                {"pid": "P1001", "lid": "abcdefgh", "content": "正文\n"},
                 submit_review=True,
                 policy_checked=True,
             )
@@ -566,7 +566,7 @@ class PublishPolicyTest(unittest.TestCase):
         client = client_class.return_value
         client.check_login.return_value = {"logged_in": True}
         accepted_gate.side_effect = RuntimeError("没有匹配的 Accepted 记录")
-        with self.assertRaisesRegex(RuntimeError, "Accepted"):
+        with patch("publish.require_review_authorization"), self.assertRaisesRegex(RuntimeError, "Accepted"):
             publish_live(
                 {"pid": "P1001", "lid": "abcdefgh", "content": "正文\n"},
                 submit_review=True,
@@ -749,10 +749,11 @@ class PublishPolicyTest(unittest.TestCase):
             "title_override": False,
             "content": "正文\n",
         }
-        self.assertEqual(
-            publish_live(source, submit_review=True, policy_checked=True),
-            0,
-        )
+        with patch("publish.require_review_authorization"):
+            self.assertEqual(
+                publish_live(source, submit_review=True, policy_checked=True),
+                0,
+            )
         client.request_solution_review.assert_called_once_with("abcdefgh")
         self.assertEqual(client.get_article.call_count, 3)
         self.assertEqual(save_metadata.call_count, 2)

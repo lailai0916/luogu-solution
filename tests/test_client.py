@@ -23,7 +23,7 @@ class ClientEndpointTest(unittest.TestCase):
         self.assertFalse(hasattr(LuoguClient, "delete_article"))
 
     def setUp(self) -> None:
-        self.client = LuoguClient(cookie="_uid=x")
+        self.client = LuoguClient(cookie="_uid=12345")
         self.client.base_url = "https://www.luogu.com.cn"
         self.client.get_csrf_token = Mock(return_value="csrf")
         self.client._post_json = Mock(return_value={"article": {"lid": "abc"}})
@@ -40,7 +40,9 @@ class ClientEndpointTest(unittest.TestCase):
         )
 
     def test_request_solution_review_endpoint(self) -> None:
-        self.client.request_solution_review("abc")
+        self.client.get_article = Mock(return_value={"solutionFor": "P1001", "content": "body"})
+        with patch("luogu_client.require_review_authorization"):
+            self.client.request_solution_review("abc")
         self.client._post_json.assert_called_once_with(
             "https://www.luogu.com.cn/article/abc/requestPromotion",
             {},

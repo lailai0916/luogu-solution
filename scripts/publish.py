@@ -17,6 +17,7 @@ from gates import (
 )
 from luogu_client import LoginExpiredError, LuoguClient, LuoguError
 from lint import lint_text
+from review_authorization import require_review_authorization
 from util import (
     cache_dir,
     classify,
@@ -178,6 +179,8 @@ def _article_lid(article: dict[str, Any]) -> str:
 def publish_live(source: dict[str, Any], *, submit_review: bool, policy_checked: bool) -> int:
     if submit_review and not policy_checked:
         raise ValueError("投稿审核前必须重新核验官方规则，并传入 --confirm-current-policy。")
+    if submit_review:
+        require_review_authorization(source.get("lid"), pid=source["pid"], content=source["content"])
 
     problem_dir = cache_dir(source["pid"])
     require_originality_audit(source["pid"], problem_dir)
